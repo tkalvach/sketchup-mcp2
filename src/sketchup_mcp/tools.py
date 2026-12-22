@@ -13,6 +13,7 @@ from typing import Annotated, Literal, Optional
 from mcp.server.fastmcp import Context, Image
 from mcp.types import CallToolResult, TextContent
 from pydantic import AfterValidator, Field
+from typing_extensions import NotRequired, TypedDict
 
 from sketchup_mcp import compat, config
 from sketchup_mcp.annotations import TOOL_ANNOTATIONS
@@ -246,6 +247,69 @@ async def create_extrusion(
     if layer is not None:
         args["layer"] = layer
     return await _call(ctx, "create_extrusion", **args)
+
+
+@_tool
+async def make_component(
+    ctx: Context,
+    id: EntityId,
+    name: Annotated[
+        Optional[Annotated[str, Field(min_length=1)]],
+        Field(description="Name of the new component definition"),
+    ] = None,
+) -> str | CallToolResult:
+    """Turn a group into a component, so it can be placed repeatedly.
+
+    The group is replaced: use the returned id. Edits to the definition show
+    in every copy made with copy_component.
+
+    Returns: JSON {id, name, type, bbox_mm{min,max}, definition}.
+    """
+    args: dict = {"id": id}
+    if name is not None:
+        args["name"] = name
+    return await _call(ctx, "make_component", **args)
+
+
+class Placement(TypedDict):
+    position: Annotated[list[float], Field(min_length=3, max_length=3)]
+    rotation_z: NotRequired[float]
+
+
+@_tool
+async def copy_component(
+    ctx: Context,
+    id: EntityId,
+    count: Annotated[
+        Optional[int],
+        Field(ge=1, le=200, description="Number of new copies in a row; needs step"),
+    ] = None,
+    step: Annotated[
+        Optional[list[float]],
+        Field(min_length=3, max_length=3,
+              description="Offset [x, y, z] in mm from one copy to the next"),
+    ] = None,
+    placements: Annotated[
+        Optional[list[Placement]],
+        Field(min_length=1, max_length=200,
+              description="Instead of count and step: where each copy goes. "
+                          "position is the MIN corner of its bounding box in "
+                          "mm, rotation_z turns it about Z in degrees first"),
+    ] = None,
+) -> str | CallToolResult:
+    """Place more copies of a component, in a row or at given positions.
+
+    Give count and step (copies at 1, 2, ... count steps from the source), or
+    placements. All lengths are millimeters in world coordinates. The source
+    stays where it is and must be a component (make_component).
+
+    Returns: JSON {definition, copies: [{id, name, type, bbox_mm}]}.
+    """
+    args: dict = {"id": id}
+    for key, value in (("count", count), ("step", step), ("placements", placements)):
+        if value is not None:
+            args[key] = value
+    return await _call(ctx, "copy_component", **args)
 
 
 @_tool
