@@ -63,6 +63,7 @@ Then ask Claude things like:
 
 - Lengths are in **millimeters**, angles in **degrees**. Every position and `bbox_mm` is in **world** coordinates, for nested entities too.
 - Each call is one undo step: a single **Edit → Undo** rolls back the whole call.
+- **Backup before writing** (this fork): before the first call that changes a model, and again once the last copy is 30 minutes old, the extension saves a copy to `<model name>_mcp_backups` next to the model and keeps the newest 10. A never-saved model cannot be copied, so changes are refused until you save it once; if the copy cannot be written, nothing is changed.
 - Edits inside a component or group placed more than once are refused: changing one copy would change them all.
 - Several MCP clients can be connected at once; their calls run one at a time on SketchUp's UI thread.
 - The MCP prompt `sketchup_modeling_strategy`, in your client's slash menu, teaches the model the project's conventions and known traps.

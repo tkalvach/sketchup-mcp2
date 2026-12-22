@@ -146,8 +146,27 @@ module MCPforSketchUp
         raise Core::StructuredError.new(-32602, "unknown argument '#{unknown}' for #{tool}")
       end
 
+      # Tools that change the model. Exports only write other files. eval_ruby
+      # counts only while its gate is open; closed, it refuses by itself.
+      def self.needs_backup?(tool)
+        return false unless ALLOWED_ARGS.key?(tool)
+        return false if READ_ONLY_TOOLS.include?(tool) || %w[export export_scene].include?(tool)
+        return true unless tool == "eval_ruby"
+        defined?(Core::Config.eval_enabled?) && Core::Config.eval_enabled? ? true : false
+      end
+
+      # A copy of the model before it is changed (core/backup.rb). Without
+      # SketchUp or a model there is nothing to copy; the handler answers that.
+      def self.backup_before!(tool)
+        return unless defined?(Core::Backup) && needs_backup?(tool)
+        return unless defined?(::Sketchup.active_model)
+        model = ::Sketchup.active_model
+        Core::Backup.guard!(model) if model.respond_to?(:save_copy)
+      end
+
       def self.call_handler(tool, params)
         check_arguments!(tool, params)
+        backup_before!(tool)
         case tool
         when "create_component"      then Handlers::Geometry.create_component(params)
         when "delete_component"      then Handlers::Geometry.delete_component(params)
