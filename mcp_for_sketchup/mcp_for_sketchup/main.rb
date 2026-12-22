@@ -22,6 +22,7 @@ module MCPforSketchUp
     core/net
     helpers/units
     core/logger
+    core/backup
     helpers/validation
     helpers/entities
     helpers/geometry

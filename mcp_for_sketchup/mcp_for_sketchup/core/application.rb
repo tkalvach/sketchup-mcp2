@@ -29,6 +29,7 @@ module MCPforSketchUp
       def self.start
         return if @running
         begin
+          Core::Backup.reset! if defined?(Core::Backup)
           @server = server_class.new
           @server.start
           @running = true
