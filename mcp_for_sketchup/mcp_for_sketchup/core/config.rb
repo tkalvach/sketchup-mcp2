@@ -12,7 +12,7 @@ module MCPforSketchUp
         host:           "127.0.0.1",
         port:           9876,
         log_level:      "WARN",
-        eval_enabled:   true,
+        eval_enabled:   false,
         log_to_file:    false,
         log_file_path:  File.join(Dir.tmpdir, "mcp_for_sketchup.log").freeze,
       }.freeze

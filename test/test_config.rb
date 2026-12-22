@@ -217,10 +217,10 @@ class TestConfig < Minitest::Test
 
   # --- prefs introduced in v0.2.0 ---
 
-  def test_defaults_include_eval_enabled_true
+  def test_defaults_include_eval_enabled_false
     # Единственная сборка ⇒ обычное значение вместо sentinel-nil. eval
     # поставляется открытым, пользователь выключает его в Settings.
-    assert_equal true, C::DEFAULTS[:eval_enabled]
+    assert_equal false, C::DEFAULTS[:eval_enabled]
   end
 
   def test_defaults_include_log_to_file_false
@@ -255,9 +255,9 @@ class TestConfig < Minitest::Test
     # Отсутствующий pref ⇒ read_default отдаёт DEFAULTS[:eval_enabled],
     # то есть открытый гейт. Sentinel-nil больше не переживает загрузку.
     C.load_from_defaults!(StubReader.new)  # no eval_enabled key in reader
-    assert_equal true, C.eval_enabled,
+    assert_equal false, C.eval_enabled,
       "an absent pref must resolve to the DEFAULTS value, not a sentinel"
-    assert C.eval_enabled?
+    refute C.eval_enabled?
   end
 
   def test_eval_enabled_question_mark_when_pref_true

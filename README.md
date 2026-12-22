@@ -36,7 +36,7 @@ The bridge has two parts:
 
    `uvx` fetches `sketchup-mcp2` from PyPI; install [uv](https://docs.astral.sh/uv/) if you don't have it. Other settings are in [Configuration](#configuration).
 
-> **Note:** the extension ships with `eval_ruby` — arbitrary Ruby inside SketchUp — **enabled**. To close it, uncheck **Enable Ruby evaluation** in Settings. See [Security model](#security-model).
+> **Note:** in this fork `eval_ruby` (arbitrary Ruby inside SketchUp) is **disabled** by default. To allow it, check **Enable Ruby evaluation** in Settings. See [Security model](#security-model).
 
 Then ask Claude things like:
 
@@ -88,14 +88,14 @@ For Ruby recipes that drive the SketchUp API directly — framed walls, roofs, j
 | Host, Port | `127.0.0.1`, `9876` | A change asks to restart the server. For a host other than loopback, see [Security model](#security-model) |
 | MCP token | made on first start | Read-only, with **Copy** and **Regenerate** (a new token; every connected client is disconnected and needs it) |
 | Log level | `WARN` | Applies at once. Every line in the Ruby Console starts with `[MCPforSU]` |
-| Enable Ruby evaluation | on | Gates `eval_ruby`. Turning it back on asks you to confirm the risk |
+| Enable Ruby evaluation | off | Gates `eval_ruby`. Turning it back on asks you to confirm the risk |
 | Log to file | off | Copies every line to a file (`Extensions → MCP Server → Show Log`); append-only, with no rotation |
 
 ## Security model
 
 - **The token decides who can connect.** The extension makes it — 32 random bytes — on its first start and keeps it in `MCPforSketchUp\auth_token` under `%APPDATA%` (macOS: `~/Library/Application Support/MCPforSketchUp/auth_token`). Every client must prove it knows the token, on every address, loopback included. The proof is an HMAC over fresh nonces, so the token never crosses the wire, and a client refuses a server that cannot prove the same.
 - **The traffic is not encrypted.** Someone between the client and SketchUp can read it, and change it after the handshake.
-- **`eval_ruby` gives full access.** While **Enable Ruby evaluation** is on, which is the default, any client with the token can run arbitrary Ruby with full filesystem, network and shell access. Treat the token like a password.
+- **`eval_ruby` gives full access.** While **Enable Ruby evaluation** is on (off by default), any client with the token can run arbitrary Ruby with full filesystem, network and shell access. Treat the token like a password.
 - **Approval in your MCP client covers only that client.** Claude Code and Claude Desktop show each call's arguments, `eval_ruby` code included, before it runs, unless you skip approvals (e.g. `--dangerously-skip-permissions`). A process that has the token and talks to the socket directly bypasses that review.
 - **Regenerate** the token in Settings if it may have leaked. Every client is disconnected and needs the new token in `SKETCHUP_MCP_TOKEN`, then a restart.
 - **An upgrade can open the eval gate without a dialog**: on an install that never saved its Settings and upgrades from a `-warehouse` build (0.2.0 or 0.3.0, where `eval_ruby` shipped closed). Open Settings once and uncheck **Enable Ruby evaluation** if you don't want it.

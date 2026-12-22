@@ -415,7 +415,7 @@ async def eval_ruby(
 ) -> str | CallToolResult:
     """Evaluate arbitrary Ruby code in SketchUp.
 
-    Enabled by default; the user can close the gate in the SketchUp
+    Disabled by default; the user can open the gate in the SketchUp
     extension's Settings. When closed, the SketchUp side returns JSON-RPC
     code -32010 with a user-facing message explaining how to re-enable it.
     This tool returns that message as an error result, verbatim — without
