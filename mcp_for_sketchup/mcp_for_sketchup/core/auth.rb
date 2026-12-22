@@ -43,7 +43,9 @@ module MCPforSketchUp
       def self.secure_equal?(a, b)
         return false unless a.is_a?(String) && b.is_a?(String)
         return false unless a.bytesize == b.bytesize
-        OpenSSL.fixed_length_secure_compare(a, b)
+        return OpenSSL.fixed_length_secure_compare(a, b) if OpenSSL.respond_to?(:fixed_length_secure_compare)
+        # SketchUp 2021 ships Ruby 2.7, whose openssl has no such method.
+        a.bytes.zip(b.bytes).reduce(0) { |diff, (x, y)| diff | (x ^ y) }.zero?
       end
     end
   end
