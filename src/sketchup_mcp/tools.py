@@ -197,6 +197,57 @@ async def create_component(
     return await _call(ctx, "create_component", **args)
 
 
+Outline = Annotated[
+    list[Annotated[list[float], Field(min_length=2, max_length=2)]],
+    Field(min_length=3, max_length=500),
+]
+
+
+@_tool
+async def create_extrusion(
+    ctx: Context,
+    points: Annotated[
+        Outline,
+        Field(description="Corners [x, y] of the outline in mm, in order; do "
+                          "not repeat the first point"),
+    ],
+    height: Annotated[float, Field(ge=0.1, description="Height along +Z in mm")],
+    holes: Annotated[
+        list[Outline],
+        Field(max_length=50,
+              description="Outlines cut through the whole height, each "
+                          "strictly inside points and apart from the others"),
+    ] = [],
+    base_z: Annotated[float, Field(description="Z of the bottom face in mm")] = 0,
+    name: Annotated[
+        Optional[Annotated[str, Field(min_length=1)]],
+        Field(description="Optional name for the new group"),
+    ] = None,
+    layer: Annotated[
+        Optional[Annotated[str, Field(min_length=1)]],
+        Field(description="Optional existing layer (tag) for the new group"),
+    ] = None,
+) -> str | CallToolResult:
+    """Create a solid from a flat outline, with optional holes, pushed up along +Z.
+
+    All values are millimeters (mm), in world (model) coordinates. Use it for
+    any part that is not a plain box or cylinder: L shapes, notched boards,
+    panels with cut-outs. Outlines that cross or touch themselves, and holes
+    that are not strictly inside, are refused. A round hole is given as a
+    polygon. For a part that does not stand on the XY plane, create it flat
+    and turn it with transform_component. The new object is a Group; inside
+    an open group or component it goes there, as with create_component.
+
+    Returns: JSON {id, name, type, bbox_mm{min,max}, solid}.
+    """
+    args: dict = {"points": points, "height": height, "holes": holes, "base_z": base_z}
+    if name is not None:
+        args["name"] = name
+    if layer is not None:
+        args["layer"] = layer
+    return await _call(ctx, "create_extrusion", **args)
+
+
 @_tool
 async def delete_component(
     ctx: Context,
