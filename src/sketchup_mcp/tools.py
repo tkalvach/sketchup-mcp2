@@ -312,6 +312,60 @@ async def copy_component(
     return await _call(ctx, "copy_component", **args)
 
 
+EntityIds = Annotated[
+    list[EntityId],
+    Field(min_length=1, max_length=500,
+          description="IDs of the groups or components"),
+]
+NewName = Annotated[Optional[Annotated[str, Field(min_length=1)]],
+                    Field(description="Name to give")]
+LayerName = Annotated[Optional[Annotated[str, Field(min_length=1)]],
+                      Field(description="Existing layer (tag) to assign")]
+
+
+def _given(**kwargs) -> dict:
+    return {key: value for key, value in kwargs.items() if value is not None}
+
+
+@_tool
+async def update_entities(
+    ctx: Context, ids: EntityIds, name: NewName = None, layer: LayerName = None,
+) -> str | CallToolResult:
+    """Rename groups or components, assign them to a layer (tag), or both.
+
+    The same name and layer go to every id. Give at least one of them.
+
+    Returns: JSON {entities: [{id, name, type, bbox_mm, layer}]}.
+    """
+    return await _call(ctx, "update_entities", **_given(ids=ids, name=name, layer=layer))
+
+
+@_tool
+async def group_entities(
+    ctx: Context, ids: EntityIds, name: NewName = None, layer: LayerName = None,
+) -> str | CallToolResult:
+    """Put groups and components together into one new group.
+
+    All of them must be at the level open for editing (the top level of the
+    model unless a group is open).
+
+    Returns: JSON {id, name, type, bbox_mm, layer} of the new group.
+    """
+    return await _call(ctx, "group_entities", **_given(ids=ids, name=name, layer=layer))
+
+
+@_tool
+async def explode_group(ctx: Context, id: EntityId) -> str | CallToolResult:
+    """Dissolve a group, leaving its contents where they are.
+
+    Components are not exploded. Loose faces and edges of the group merge
+    with the geometry around them.
+
+    Returns: JSON {ok, entities: the groups and components released}.
+    """
+    return await _call(ctx, "explode_group", id=id)
+
+
 @_tool
 async def delete_component(
     ctx: Context,

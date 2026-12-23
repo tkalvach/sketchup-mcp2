@@ -23,7 +23,8 @@ Follow this strategy to be effective and avoid common pitfalls.
    set_material, boolean_operation, chamfer_edge, fillet_edge,
    create_mortise_tenon, create_layer, delete_component,
    create_extrusion (a solid from an outline with holes),
-   make_component and copy_component (repeated parts). They handle
+   make_component and copy_component (repeated parts),
+   update_entities, group_entities, explode_group. They handle
    units, transactions, and edge cases.
 2. eval_ruby ONLY when typed tools cannot express the operation
    (custom curves, Follow Me, complex transformations,

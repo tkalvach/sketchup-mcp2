@@ -117,6 +117,9 @@ module MCPforSketchUp
         "create_extrusion"        => %w[points holes height base_z name layer],
         "make_component"          => %w[id name],
         "copy_component"          => %w[id count step placements],
+        "update_entities"         => %w[ids name layer],
+        "group_entities"          => %w[ids name layer],
+        "explode_group"           => %w[id],
         "delete_component"        => %w[id],
         "transform_component"     => %w[id position rotation scale],
         "set_material"            => %w[id material],
@@ -175,6 +178,9 @@ module MCPforSketchUp
         when "create_extrusion"      then Handlers::Extrusion.create_extrusion(params)
         when "make_component"        then Handlers::Components.make_component(params)
         when "copy_component"        then Handlers::Components.copy_component(params)
+        when "update_entities"       then Handlers::Organize.update_entities(params)
+        when "group_entities"        then Handlers::Organize.group_entities(params)
+        when "explode_group"         then Handlers::Organize.explode_group(params)
         when "delete_component"      then Handlers::Geometry.delete_component(params)
         when "transform_component"   then Handlers::Geometry.transform_component(params)
         when "set_material"          then Handlers::Materials.set_material(params)

@@ -1,11 +1,11 @@
 # test/test_handler_atomicity.rb
 # M-08: every mutating handler rolls back when it fails mid-operation.
 #
-# The twelve mutating handlers run their edits through Helpers::Operation.run
+# The fifteen mutating handlers run their edits through Helpers::Operation.run
 # (M-16), which starts the operation, commits it when the block completes and
 # aborts it on any exception, so one call is one undo step and a call that
 # fails leaves the model as it was.
-# ROWS holds all twelve, so a handler that stops aborting fails here
+# ROWS holds all fifteen, so a handler that stops aborting fails here
 # whatever its own tests cover. The last tests read the handler files and
 # find the methods that call O.run, within the limits listed
 # above the scan, so a new site without a row fails too, and pin that scan.
@@ -52,6 +52,7 @@ require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/geometry"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/helpers/outline"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/extrusion"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/components"
+require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/organize"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/materials"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/operations"
 require_relative "../mcp_for_sketchup/mcp_for_sketchup/handlers/model"
@@ -192,6 +193,12 @@ class TestHandlerAtomicity < Minitest::Test
      %i[find_entity_by_id], "Make Component"],
     [H::Components, :copy_component, { "id" => "1", "count" => 1, "step" => [10, 0, 0] },
      %i[find_entity_by_id], "Copy Component"],
+    [H::Organize, :update_entities, { "ids" => ["1"], "name" => "n" },
+     %i[find_entity_by_id], "Update Entities"],
+    [H::Organize, :group_entities, { "ids" => ["1"] },
+     %i[find_entity_by_id], "Group Entities"],
+    [H::Organize, :explode_group, { "id" => "1" },
+     %i[find_entity_by_id], "Explode Group"],
     [H::Geometry, :delete_component, { "id" => "1" },
      %i[find_entity_by_id], "Delete Component"],
     [H::Geometry, :transform_component, { "id" => "1", "position" => [0, 0, 0] },

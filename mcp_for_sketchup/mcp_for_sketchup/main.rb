@@ -35,6 +35,7 @@ module MCPforSketchUp
     handlers/geometry
     handlers/extrusion
     handlers/components
+    handlers/organize
     handlers/operations
     handlers/joints
     handlers/materials
