@@ -28,10 +28,12 @@ module MCPforSketchUp
     helpers/geometry
     helpers/operation
     helpers/frames
+    helpers/outline
     core/framing
     core/client_state
     handlers/dispatch
     handlers/geometry
+    handlers/extrusion
     handlers/operations
     handlers/joints
     handlers/materials

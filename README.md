@@ -50,7 +50,7 @@ Then ask Claude things like:
 
 | Category | Tools |
 |---|---|
-| **Geometry** | `create_component` (cube / cylinder / cone / sphere), `delete_component`, `transform_component` |
+| **Geometry** | `create_component` (cube / cylinder / cone / sphere), `create_extrusion` (outline with holes), `delete_component`, `transform_component` |
 | **Materials** | `set_material` — a group, component instance, face or edge; a material name, a named color or `#rrggbb` |
 | **Booleans** | `boolean_operation` — union / difference / intersection |
 | **Edge ops** | `chamfer_edge`, `fillet_edge` |

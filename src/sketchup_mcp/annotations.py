@@ -43,6 +43,7 @@ TOOL_ANNOTATIONS: dict[str, ToolAnnotations] = {
     "get_viewport_screenshot": _READ,
     "get_version": _READ,
     "create_component": _hints(False),
+    "create_extrusion": _hints(False),
     # Writes a new file on the SketchUp host each time.
     "export_scene": _hints(False),
     # Adding a layer that exists returns it.

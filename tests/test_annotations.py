@@ -28,6 +28,7 @@ EXPECTED = {
     "get_viewport_screenshot": (True, False, True, False),
     "get_version": (True, False, True, False),
     "create_component": (False, False, False, False),
+    "create_extrusion": (False, False, False, False),
     "export_scene": (False, False, False, False),
     "create_layer": (False, False, True, False),
     "delete_component": (False, True, True, False),
