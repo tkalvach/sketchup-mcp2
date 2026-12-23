@@ -115,6 +115,8 @@ module MCPforSketchUp
       ALLOWED_ARGS = {
         "create_component"        => %w[type position dimensions name segments],
         "create_extrusion"        => %w[points holes height base_z name layer],
+        "make_component"          => %w[id name],
+        "copy_component"          => %w[id count step placements],
         "delete_component"        => %w[id],
         "transform_component"     => %w[id position rotation scale],
         "set_material"            => %w[id material],
@@ -171,6 +173,8 @@ module MCPforSketchUp
         case tool
         when "create_component"      then Handlers::Geometry.create_component(params)
         when "create_extrusion"      then Handlers::Extrusion.create_extrusion(params)
+        when "make_component"        then Handlers::Components.make_component(params)
+        when "copy_component"        then Handlers::Components.copy_component(params)
         when "delete_component"      then Handlers::Geometry.delete_component(params)
         when "transform_component"   then Handlers::Geometry.transform_component(params)
         when "set_material"          then Handlers::Materials.set_material(params)
